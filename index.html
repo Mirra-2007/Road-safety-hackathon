@@ -1,0 +1,2146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoadResQ – Intelligent Accident Detection & Emergency Response</title>
+
+  <!-- Google Fonts: Fredoka (Chunky Display), Poppins, Plus Jakarta Sans / Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+            display: ['Fredoka', 'Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            blushBg: '#FFE4EE',
+            blushSoft: '#FFF1F6',
+            hotPink: '#FF5C9F',
+            hotPinkDark: '#FF3E8C',
+            skyPop: '#6EC6FF',
+            pastelYellow: '#FFF2A6',
+            pastelMint: '#D8F3DC',
+            pastelBlush: '#FDE2E4',
+            pastelSky: '#DBEAFE',
+            ink: '#111111',
+            mutedInk: '#4A4A5A',
+            critRed: '#FF4D6D',
+            modAmber: '#FFD166',
+            okGreen: '#52B788',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Leaflet.js CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* Neo-brutalist scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #FFE4EE; }
+    ::-webkit-scrollbar-thumb { background: #FF5C9F; border: 2px solid #111111; border-radius: 9999px; }
+
+    body {
+      background-color: #FFE4EE;
+      color: #111111;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(rgba(255, 92, 159, 0.10) 1.5px, transparent 1.5px);
+      background-size: 28px 28px;
+    }
+
+    /* ShipCheck-style chunky bubbly text with sky-blue 3D offset */
+    .pop-title {
+      font-family: 'Fredoka', sans-serif;
+      color: #FF5C9F;
+      letter-spacing: 0.01em;
+      text-shadow:
+        2px 2px 0px #6EC6FF,
+        3.5px 3.5px 0px #4EA8E8;
+    }
+
+    .pop-title-sm {
+      font-family: 'Fredoka', sans-serif;
+      color: #FF5C9F;
+      text-shadow: 1.5px 1.5px 0px #6EC6FF;
+    }
+
+    /* Neo-brutalist 3D Card & Button System */
+    .neo-card {
+      background-color: #FFFFFF;
+      border: 2px solid #111111;
+      border-radius: 22px;
+      box-shadow: 4px 4px 0px #111111;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .neo-card-sm {
+      background-color: #FFFFFF;
+      border: 2px solid #111111;
+      border-radius: 16px;
+      box-shadow: 3px 3px 0px #111111;
+    }
+
+    .neo-hero-frame {
+      background-color: #FFFFFF;
+      border: 2.5px solid #FF8AB8;
+      border-radius: 28px;
+      box-shadow:
+        0 0 0 5px #FFFFFF,
+        0 0 0 7px #FF8AB8,
+        5px 7px 0px 5px rgba(255, 92, 159, 0.18);
+    }
+
+    .neo-btn-pink {
+      background-color: #FF5C9F;
+      color: #FFFFFF;
+      border: 2px solid #111111;
+      border-radius: 14px;
+      box-shadow: 3px 3px 0px #111111;
+      font-weight: 700;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+    }
+    .neo-btn-pink:hover {
+      background-color: #FF3E8C;
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px #111111;
+    }
+    .neo-btn-pink:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #111111;
+    }
+
+    .neo-btn-white {
+      background-color: #FFFFFF;
+      color: #111111;
+      border: 2px solid #111111;
+      border-radius: 14px;
+      box-shadow: 3px 3px 0px #111111;
+      font-weight: 700;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .neo-btn-white:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px #111111;
+      background-color: #FFF7FA;
+    }
+    .neo-btn-white:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #111111;
+    }
+
+    .neo-pill {
+      border: 1.5px solid #111111;
+      border-radius: 9999px;
+      font-weight: 700;
+    }
+
+    .neo-icon-box {
+      border: 1.5px solid #111111;
+      border-radius: 14px;
+      box-shadow: 2px 2px 0px #111111;
+    }
+
+    .neo-input {
+      background-color: #FFFFFF;
+      color: #111111;
+      border: 2px solid #111111;
+      border-radius: 12px;
+      box-shadow: 2px 2px 0px #111111;
+      transition: box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .neo-input:focus {
+      outline: none;
+      border-color: #FF5C9F;
+      box-shadow: 3px 3px 0px #FF5C9F;
+    }
+
+    .sidebar-transition {
+      transition: width 0.25s ease, transform 0.25s ease;
+    }
+
+    /* Leaflet light theme overrides */
+    .leaflet-container {
+      background: #FFF7FA !important;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .leaflet-popup-content-wrapper {
+      background: #FFFFFF;
+      color: #111111;
+      border: 2px solid #111111;
+      border-radius: 14px;
+      box-shadow: 4px 4px 0px #111111;
+    }
+    .leaflet-popup-tip {
+      background: #FFFFFF;
+      border: 1.5px solid #111111;
+    }
+
+    .pulse-red {
+      animation: pulseRed 1.8s infinite;
+    }
+    @keyframes pulseRed {
+      0% { box-shadow: 2px 2px 0px #111111, 0 0 0 0 rgba(255, 77, 109, 0.75); }
+      70% { box-shadow: 2px 2px 0px #111111, 0 0 0 10px rgba(255, 77, 109, 0); }
+      100% { box-shadow: 2px 2px 0px #111111, 0 0 0 0 rgba(255, 77, 109, 0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-blushBg text-ink antialiased">
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[9999] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ==================== GLOBAL MODAL OVERLAY ==================== -->
+  <div id="modal-overlay" class="fixed inset-0 z-[900] hidden items-center justify-center bg-ink/40 backdrop-blur-[2px] p-4">
+    <div id="modal-content" class="neo-card w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 relative">
+      <!-- Dynamic modal content injected here -->
+    </div>
+  </div>
+
+  <!-- ==================== AUTHENTICATION SCREEN ==================== -->
+  <div id="auth-screen" class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Left Branding Panel -->
+    <div class="lg:w-1/2 bg-white border-b-2 lg:border-b-0 lg:border-r-2 border-ink p-8 lg:p-14 flex flex-col justify-between relative overflow-hidden">
+      <!-- Subtle pastel decorative sparkles -->
+      <div class="absolute top-6 right-8 text-hotPink/30 text-2xl select-none pointer-events-none"><i class="fa-solid fa-sparkles"></i></div>
+      <div class="absolute bottom-12 right-12 w-24 h-24 rounded-full bg-pastelYellow/50 border-2 border-ink/10 -z-0 pointer-events-none"></div>
+
+      <div class="relative z-10">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-12 h-12 rounded-2xl bg-hotPink border-2 border-ink shadow-[3px_3px_0px_#111111] flex items-center justify-center">
+            <i class="fa-solid fa-truck-medical text-white text-xl"></i>
+          </div>
+          <div>
+            <h1 class="pop-title text-3xl font-bold leading-none">RoadResQ</h1>
+            <span class="neo-pill inline-block mt-1.5 px-2.5 py-0.5 bg-pastelYellow text-[10px] text-ink">
+              <i class="fa-solid fa-bolt mr-1"></i>Intelligent Emergency Response
+            </span>
+          </div>
+        </div>
+
+        <div class="neo-pill inline-flex items-center gap-2 px-3.5 py-1.5 bg-pastelMint text-xs text-ink mb-6">
+          <i class="fa-solid fa-award text-okGreen"></i>
+          PanIIT Odisha Summit 2027 • Region: Bhubaneswar
+        </div>
+
+        <h2 class="pop-title text-4xl lg:text-5xl font-bold leading-tight mb-2">
+          Detect Faster.
+        </h2>
+        <h3 class="font-display text-2xl lg:text-3xl font-bold text-hotPinkDark mb-4">
+          Save Lives Together.
+        </h3>
+        <p class="text-mutedInk text-sm lg:text-base leading-relaxed max-w-lg mb-8 font-medium">
+          Unified command platform connecting Citizens, Ambulance Personnel, Hospital Administrators, Traffic Police, and Emergency Control-Centre Operators across Bhubaneswar, Odisha.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-xl">
+          <div class="neo-card-sm p-4 bg-pastelSky/50">
+            <p class="text-[11px] font-bold text-mutedInk mb-1">REGION FOCUS</p>
+            <p class="font-bold text-sm text-ink">Bhubaneswar, OD</p>
+            <p class="text-[11px] text-mutedInk mt-0.5">20.2961° N, 85.8245° E</p>
+          </div>
+          <div class="neo-card-sm p-4 bg-pastelMint/60">
+            <p class="text-[11px] font-bold text-mutedInk mb-1">API READY</p>
+            <p class="font-bold text-sm text-ink">Spring Boot 21</p>
+            <p class="text-[11px] text-mutedInk mt-0.5">MySQL • Python ML</p>
+          </div>
+          <div class="neo-card-sm p-4 bg-pastelYellow/60">
+            <p class="text-[11px] font-bold text-mutedInk mb-1">DATA MODE</p>
+            <p class="font-bold text-sm text-ink">Demo / Simulated</p>
+            <p class="text-[11px] text-mutedInk mt-0.5">Not live dispatch</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-10 pt-6 border-t-2 border-dashed border-ink/15 flex flex-wrap items-center justify-between gap-3 text-xs font-semibold text-mutedInk">
+        <span>© 2026–2027 RoadResQ Command Platform</span>
+        <span class="neo-pill px-2.5 py-0.5 bg-pastelMint text-ink flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-okGreen border border-ink"></span> System UI Operational
+        </span>
+      </div>
+    </div>
+
+    <!-- Right Auth Form Panel -->
+    <div class="lg:w-1/2 p-6 sm:p-10 lg:p-14 flex items-center justify-center bg-blushBg">
+      <div class="w-full max-w-md">
+        <!-- Auth Tabs -->
+        <div class="flex gap-2 mb-6">
+          <button id="tab-login" onclick="AuthUI.switchTab('login')" class="flex-1 py-2.5 text-sm neo-btn-pink">
+            Sign In
+          </button>
+          <button id="tab-register" onclick="AuthUI.switchTab('register')" class="flex-1 py-2.5 text-sm neo-btn-white">
+            Register
+          </button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" onsubmit="AuthUI.handleLogin(event)" class="neo-card p-6 space-y-4">
+          <div>
+            <h3 class="font-display text-xl font-bold text-ink">Welcome back!</h3>
+            <p class="text-xs text-mutedInk mt-0.5 font-medium">Sign in with your role credentials or use quick demo access below.</p>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1.5">Email Address</label>
+            <input type="email" id="login-email" required placeholder="operator@roadresq.in" class="w-full px-3.5 py-2.5 neo-input text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1.5">Password</label>
+            <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 neo-input text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1.5">Access Role</label>
+            <select id="login-role" class="w-full px-3.5 py-2.5 neo-input text-sm font-medium">
+              <option value="operator">Emergency Control-Centre Operator</option>
+              <option value="citizen">Citizen</option>
+              <option value="ambulance">Ambulance Personnel</option>
+              <option value="hospital">Hospital Administrator</option>
+              <option value="police">Traffic Police</option>
+              <option value="superadmin">Super Administrator</option>
+            </select>
+          </div>
+          <button type="submit" class="w-full py-3 neo-btn-pink text-sm flex items-center justify-center gap-2">
+            <i class="fa-solid fa-right-to-bracket"></i> Sign In to RoadResQ
+          </button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="register-form" onsubmit="AuthUI.handleRegister(event)" class="neo-card p-6 space-y-4 hidden">
+          <div>
+            <h3 class="font-display text-xl font-bold text-ink">Create an Account</h3>
+            <p class="text-xs text-mutedInk mt-0.5 font-medium">Register for demo role-based access in Bhubaneswar region.</p>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1.5">Full Name</label>
+            <input type="text" id="reg-name" required placeholder="Aarav Mohanty" class="w-full px-3.5 py-2.5 neo-input text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1.5">Email Address</label>
+            <input type="email" id="reg-email" required placeholder="aarav@example.com" class="w-full px-3.5 py-2.5 neo-input text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1.5">Password</label>
+            <input type="password" id="reg-password" required minlength="6" placeholder="Min. 6 characters" class="w-full px-3.5 py-2.5 neo-input text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-ink mb-1.5">Requested Role</label>
+            <select id="reg-role" class="w-full px-3.5 py-2.5 neo-input text-sm font-medium">
+              <option value="citizen">Citizen</option>
+              <option value="ambulance">Ambulance Personnel</option>
+              <option value="hospital">Hospital Administrator</option>
+              <option value="police">Traffic Police</option>
+              <option value="operator">Emergency Control-Centre Operator</option>
+              <option value="superadmin">Super Administrator</option>
+            </select>
+          </div>
+          <button type="submit" class="w-full py-3 neo-btn-pink text-sm flex items-center justify-center gap-2">
+            <i class="fa-solid fa-user-plus"></i> Register Account
+          </button>
+        </form>
+
+        <!-- Quick Demo Login Grid -->
+        <div class="mt-6">
+          <p class="text-[11px] font-extrabold text-mutedInk uppercase tracking-wider mb-3 text-center">
+            Quick Demo Access (Evaluators)
+          </p>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <button onclick="AuthService.quickLogin('citizen')" class="neo-card-sm p-2.5 bg-pastelSky/40 hover:bg-pastelSky/80 text-left transition">
+              <i class="fa-solid fa-user text-ink text-sm mb-1"></i>
+              <p class="text-xs font-bold text-ink">Citizen</p>
+            </button>
+            <button onclick="AuthService.quickLogin('ambulance')" class="neo-card-sm p-2.5 bg-pastelMint/50 hover:bg-pastelMint text-left transition">
+              <i class="fa-solid fa-truck-medical text-ink text-sm mb-1"></i>
+              <p class="text-xs font-bold text-ink">Ambulance</p>
+            </button>
+            <button onclick="AuthService.quickLogin('hospital')" class="neo-card-sm p-2.5 bg-pastelBlush hover:bg-pink-200/70 text-left transition">
+              <i class="fa-solid fa-hospital text-ink text-sm mb-1"></i>
+              <p class="text-xs font-bold text-ink">Hospital Admin</p>
+            </button>
+            <button onclick="AuthService.quickLogin('police')" class="neo-card-sm p-2.5 bg-pastelYellow/60 hover:bg-pastelYellow text-left transition">
+              <i class="fa-solid fa-shield-halved text-ink text-sm mb-1"></i>
+              <p class="text-xs font-bold text-ink">Traffic Police</p>
+            </button>
+            <button onclick="AuthService.quickLogin('operator')" class="neo-card-sm p-2.5 bg-white hover:bg-blushSoft text-left transition">
+              <i class="fa-solid fa-headset text-hotPink text-sm mb-1"></i>
+              <p class="text-xs font-bold text-ink">Control Centre</p>
+            </button>
+            <button onclick="AuthService.quickLogin('superadmin')" class="neo-card-sm p-2.5 bg-purple-100 hover:bg-purple-200 text-left transition">
+              <i class="fa-solid fa-user-gear text-ink text-sm mb-1"></i>
+              <p class="text-xs font-bold text-ink">Super Admin</p>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APPLICATION SHELL ==================== -->
+  <div id="app-shell" class="hidden min-h-screen flex">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" onclick="AppShell.toggleMobileSidebar(false)" class="fixed inset-0 bg-ink/40 z-40 hidden lg:hidden"></div>
+
+    <!-- Collapsible Left Sidebar (White with bold black border like ShipCheck) -->
+    <aside id="sidebar" class="sidebar-transition fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-white border-r-2 border-ink flex flex-col -translate-x-full lg:translate-x-0">
+      <!-- Brand Header -->
+      <div class="px-4 pt-4 pb-3 shrink-0 flex items-start justify-between">
+        <div class="overflow-hidden">
+          <h1 class="pop-title text-2xl font-bold leading-none sidebar-label">RoadResQ</h1>
+          <span class="sidebar-label neo-pill inline-block mt-1.5 px-2 py-0.5 bg-pastelYellow text-[10px] text-ink">
+            PanIIT Odisha 2027 ✿
+          </span>
+        </div>
+        <button onclick="AppShell.toggleCollapse()" class="hidden lg:flex w-8 h-8 items-center justify-center neo-btn-white text-xs shrink-0" title="Collapse Sidebar">
+          <i id="collapse-icon" class="fa-solid fa-chevron-left"></i>
+        </button>
+        <button onclick="AppShell.toggleMobileSidebar(false)" class="lg:hidden w-8 h-8 flex items-center justify-center neo-btn-white text-xs">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- User Profile Card inside Sidebar (Matching ShipCheck Screenshot) -->
+      <div class="px-3 mb-3 sidebar-label">
+        <div class="neo-card-sm p-3 bg-blushSoft flex items-center gap-3">
+          <div id="sidebar-avatar" class="w-10 h-10 rounded-xl bg-hotPink border-2 border-ink flex items-center justify-center font-display font-bold text-white text-sm shrink-0">
+            OP
+          </div>
+          <div class="min-w-0">
+            <p id="sidebar-user-name" class="text-xs font-extrabold text-ink truncate">Operator</p>
+            <p id="sidebar-user-role" class="text-[11px] font-semibold text-hotPinkDark truncate">Control Centre</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav id="sidebar-nav" class="flex-1 overflow-y-auto px-3 pb-3 space-y-1.5">
+        <!-- Dynamically populated based on user role -->
+      </nav>
+
+      <!-- Sidebar Footer: Account & Log Out -->
+      <div class="p-3 border-t-2 border-ink/10 shrink-0 space-y-2">
+        <p class="sidebar-label px-1 text-[10px] font-extrabold tracking-widest text-mutedInk uppercase">Account</p>
+        <button onclick="MockStore.resetAll()" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold text-ink hover:bg-pastelYellow/60 transition">
+          <i class="fa-solid fa-rotate-left w-4 text-center"></i>
+          <span class="sidebar-label flex-1 text-left">Reset Demo Data</span>
+        </button>
+        <button onclick="AuthService.logout()" class="w-full flex items-center justify-center gap-2 py-2.5 neo-btn-white text-xs text-critRed hover:bg-pastelBlush">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span class="sidebar-label">Log Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Right Main Content Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Navigation Bar -->
+      <header class="sticky top-0 z-30 h-16 bg-blushBg/90 backdrop-blur border-b-2 border-ink px-4 lg:px-6 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 flex-1 max-w-xl">
+          <button onclick="AppShell.toggleMobileSidebar(true)" class="lg:hidden w-9 h-9 neo-btn-white flex items-center justify-center text-ink">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="relative flex-1 hidden sm:block">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-mutedInk text-xs"></i>
+            <input type="text" id="global-search" oninput="UIRenderer.handleGlobalSearch(this.value)" placeholder="Search incidents, hospitals, ambulances in Bhubaneswar..." class="w-full pl-9 pr-4 py-2 neo-input text-xs font-medium" />
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Demo Data Indicator Pill -->
+          <span class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 neo-pill bg-pastelYellow text-[11px] text-ink shadow-[2px_2px_0px_#111111]">
+            <i class="fa-solid fa-flask"></i> Demo / Simulated
+          </span>
+
+          <!-- Emergency Quick Report Button -->
+          <button onclick="AppShell.navigate('report')" class="px-3.5 py-2 neo-btn-pink text-xs flex items-center gap-2">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span class="hidden sm:inline">Quick Report</span>
+          </button>
+
+          <!-- Notification Centre Dropdown -->
+          <div class="relative">
+            <button onclick="AppShell.toggleDropdown('notif-dropdown')" class="relative w-9 h-9 neo-btn-white flex items-center justify-center text-ink">
+              <i class="fa-solid fa-bell text-sm"></i>
+              <span id="notif-badge" class="hidden absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-critRed border-2 border-ink text-[10px] font-extrabold text-white flex items-center justify-center">0</span>
+            </button>
+            <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 neo-card overflow-hidden z-50">
+              <div class="px-4 py-3 border-b-2 border-ink bg-pastelBlush flex items-center justify-between">
+                <h4 class="text-sm font-extrabold text-ink">Notifications</h4>
+                <button onclick="MockStore.markAllNotificationsRead()" class="text-xs font-bold text-hotPinkDark hover:underline">Mark all read</button>
+              </div>
+              <div id="notif-dropdown-list" class="max-h-72 overflow-y-auto divide-y-2 divide-ink/10 bg-white"></div>
+              <div class="p-2.5 border-t-2 border-ink text-center bg-pastelYellow/50">
+                <button onclick="AppShell.navigate('coordination'); AppShell.closeDropdowns();" class="text-xs font-bold text-ink hover:underline">View Coordination Centre</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- User Profile Dropdown -->
+          <div class="relative">
+            <button onclick="AppShell.toggleDropdown('profile-dropdown')" class="flex items-center gap-2 pl-1.5 pr-3 py-1 neo-btn-white">
+              <div id="header-avatar" class="w-7 h-7 rounded-lg bg-hotPink border-[1.5px] border-ink flex items-center justify-center text-xs font-bold text-white">OP</div>
+              <div class="hidden md:block text-left">
+                <p id="header-user-name" class="text-xs font-extrabold text-ink leading-tight">Operator</p>
+                <p id="header-user-role" class="text-[10px] font-semibold text-mutedInk leading-tight">Control Centre</p>
+              </div>
+              <i class="fa-solid fa-chevron-down text-[10px] text-ink hidden md:block"></i>
+            </button>
+            <div id="profile-dropdown" class="hidden absolute right-0 mt-2 w-56 neo-card overflow-hidden z-50">
+              <div class="px-4 py-3 border-b-2 border-ink bg-blushSoft">
+                <p id="dd-user-name" class="text-xs font-extrabold text-ink"></p>
+                <p id="dd-user-email" class="text-[11px] font-medium text-mutedInk truncate"></p>
+              </div>
+              <div class="p-1.5 bg-white">
+                <p class="px-2.5 py-1 text-[10px] uppercase tracking-wider text-mutedInk font-extrabold">Switch Demo Role</p>
+                <button onclick="AuthService.quickLogin('citizen'); AppShell.closeDropdowns();" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-ink hover:bg-pastelSky/50">Citizen</button>
+                <button onclick="AuthService.quickLogin('ambulance'); AppShell.closeDropdowns();" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-ink hover:bg-pastelMint/60">Ambulance Personnel</button>
+                <button onclick="AuthService.quickLogin('hospital'); AppShell.closeDropdowns();" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-ink hover:bg-pastelBlush">Hospital Admin</button>
+                <button onclick="AuthService.quickLogin('police'); AppShell.closeDropdowns();" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-ink hover:bg-pastelYellow/60">Traffic Police</button>
+                <button onclick="AuthService.quickLogin('operator'); AppShell.closeDropdowns();" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-ink hover:bg-blushBg">Control Centre Operator</button>
+                <button onclick="AuthService.quickLogin('superadmin'); AppShell.closeDropdowns();" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-ink hover:bg-purple-100">Super Admin</button>
+              </div>
+              <div class="p-1.5 border-t-2 border-ink bg-white">
+                <button onclick="AuthService.logout()" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold text-critRed hover:bg-pastelBlush flex items-center gap-2">
+                  <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Dynamic View Container -->
+      <main id="main-content" class="flex-1 p-4 lg:p-7 overflow-x-hidden">
+        <!-- Rendered dynamically by UIRenderer -->
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODULAR JAVASCRIPT ARCHITECTURE ==================== -->
+  <script>
+    /**
+     * 1. RoadResQConfig
+     * Central configuration ready for Java 21 Spring Boot REST API, Python ML service & Google Maps API integration.
+     */
+    const RoadResQConfig = {
+      APP_NAME: 'RoadResQ',
+      EVENT_TAG: 'PanIIT Odisha Summit 2027',
+      REGION: {
+        name: 'Bhubaneswar, Odisha, India',
+        center: [20.2961, 85.8245],
+        zoom: 12,
+      },
+      API_BASE_URL: 'https://api.roadresq.internal/api/v1', // Java 21 Spring Boot REST API
+      ML_SERVICE_URL: 'https://ml.roadresq.internal/predict-severity', // Python FastAPI ML Service
+      GOOGLE_MAPS_API_KEY: 'YOUR_GOOGLE_MAPS_API_KEY',
+      STORAGE_KEY: 'roadresq_demo_state_v1',
+    };
+
+    /**
+     * 2. Role Metadata & RBAC Permissions Matrix
+     */
+    const RoleConfig = {
+      citizen: {
+        label: 'Citizen',
+        short: 'Citizen',
+        avatar: 'CZ',
+        greeting: 'Report road accidents rapidly and track nearby emergency response status.',
+        modules: ['dashboard', 'report', 'map', 'routes', 'coordination'],
+      },
+      ambulance: {
+        label: 'Ambulance Personnel',
+        short: 'Ambulance',
+        avatar: 'AM',
+        greeting: 'View assigned dispatches, update unit status, and navigate fastest routes to hospitals.',
+        modules: ['dashboard', 'map', 'ambulances', 'routes', 'hospitals', 'coordination'],
+      },
+      hospital: {
+        label: 'Hospital Administrator',
+        short: 'Hospital Admin',
+        avatar: 'HA',
+        greeting: 'Manage ER/ICU bed readiness, incoming trauma pre-alerts, and ventilator capacity.',
+        modules: ['dashboard', 'hospitals', 'map', 'analytics', 'coordination'],
+      },
+      police: {
+        label: 'Traffic Police',
+        short: 'Traffic Police',
+        avatar: 'TP',
+        greeting: 'Coordinate green corridors, monitor congestion zones, and clear emergency routes.',
+        modules: ['dashboard', 'map', 'routes', 'report', 'coordination', 'analytics'],
+      },
+      operator: {
+        label: 'Control-Centre Operator',
+        short: 'Control Centre',
+        avatar: 'OP',
+        greeting: 'Central command overview: triage alerts, dispatch ambulances, and coordinate agencies.',
+        modules: ['dashboard', 'report', 'map', 'ml', 'ambulances', 'hospitals', 'routes', 'coordination', 'analytics'],
+      },
+      superadmin: {
+        label: 'Super Administrator',
+        short: 'Super Admin',
+        avatar: 'SA',
+        greeting: 'Full system administration, analytics, user governance, and emergency command.',
+        modules: ['dashboard', 'report', 'map', 'ml', 'ambulances', 'hospitals', 'routes', 'coordination', 'analytics', 'users'],
+      },
+    };
+
+    const NavModules = [
+      { id: 'dashboard', label: 'Dashboard', icon: 'fa-chart-line' },
+      { id: 'report', label: 'Report Incident', icon: 'fa-triangle-exclamation' },
+      { id: 'map', label: 'Emergency Map', icon: 'fa-map-location-dot' },
+      { id: 'ml', label: 'AI Severity Analysis', icon: 'fa-brain' },
+      { id: 'ambulances', label: 'Ambulances', icon: 'fa-truck-medical' },
+      { id: 'hospitals', label: 'Hospital Network', icon: 'fa-hospital' },
+      { id: 'routes', label: 'Route Planner', icon: 'fa-route' },
+      { id: 'coordination', label: 'Coordination', icon: 'fa-tower-broadcast' },
+      { id: 'analytics', label: 'Analytics & Reports', icon: 'fa-chart-pie' },
+      { id: 'users', label: 'Users & Roles', icon: 'fa-users-gear' },
+    ];
+
+    /**
+     * 3. Default Realistic Sample Data for Bhubaneswar, Odisha
+     */
+    const BhubaneswarLandmarks = [
+      { name: 'Jaydev Vihar Square', lat: 20.2994, lng: 85.8245 },
+      { name: 'Master Canteen Square', lat: 20.2668, lng: 85.8436 },
+      { name: 'Rasulgarh Overbridge', lat: 20.2916, lng: 85.8622 },
+      { name: 'KIIT Square, Patia', lat: 20.3547, lng: 85.8189 },
+      { name: 'Khandagiri Square', lat: 20.2569, lng: 85.7792 },
+      { name: 'Vani Vihar Crossing', lat: 20.2932, lng: 85.8435 },
+      { name: 'CRP Square', lat: 20.2783, lng: 85.8058 },
+      { name: 'Acharya Vihar', lat: 20.2981, lng: 85.8336 },
+      { name: 'Damana Square', lat: 20.3264, lng: 85.8195 },
+      { name: 'Kalpana Square', lat: 20.2528, lng: 85.8414 },
+    ];
+
+    function getDefaultState() {
+      return {
+        currentUser: null,
+        incidents: [
+          {
+            id: 'INC-2026-101',
+            title: 'Multi-vehicle collision on NH-16',
+            location: 'Rasulgarh Overbridge',
+            lat: 20.2916,
+            lng: 85.8622,
+            severity: 'Critical',
+            score: 88,
+            status: 'Dispatched',
+            vehicles: 3,
+            casualties: 2,
+            assignedAmbulance: 'AMB-OD-02',
+            assignedHospital: 'Apollo Hospitals Bhubaneswar',
+            reportedAt: '2026-12-20 15:42',
+            description: 'High-speed rear-end collision involving two sedans and a delivery van. Airbags deployed.',
+          },
+          {
+            id: 'INC-2026-102',
+            title: 'Two-wheeler skid near crossing',
+            location: 'Jaydev Vihar Square',
+            lat: 20.2994,
+            lng: 85.8245,
+            severity: 'Moderate',
+            score: 54,
+            status: 'En Route',
+            vehicles: 1,
+            casualties: 1,
+            assignedAmbulance: 'AMB-OD-01',
+            assignedHospital: 'Kalinga Hospital',
+            reportedAt: '2026-12-20 15:58',
+            description: 'Rider lost control on wet patch near traffic signal. Conscious, suspected limb fracture.',
+          },
+          {
+            id: 'INC-2026-103',
+            title: 'Pedestrian hit near bus bay',
+            location: 'KIIT Square, Patia',
+            lat: 20.3547,
+            lng: 85.8189,
+            severity: 'Critical',
+            score: 81,
+            status: 'Active',
+            vehicles: 1,
+            casualties: 1,
+            assignedAmbulance: null,
+            assignedHospital: 'KIMS / SUM Ultimate',
+            reportedAt: '2026-12-20 16:14',
+            description: 'Immediate ALS unit requested. Heavy evening traffic near Patia intersection.',
+          },
+          {
+            id: 'INC-2026-104',
+            title: 'Minor bumper fender-bender',
+            location: 'Master Canteen Square',
+            lat: 20.2668,
+            lng: 85.8436,
+            severity: 'Minor',
+            score: 22,
+            status: 'Resolved',
+            vehicles: 2,
+            casualties: 0,
+            assignedAmbulance: 'AMB-OD-04',
+            assignedHospital: 'Capital Hospital',
+            reportedAt: '2026-12-20 14:10',
+            description: 'Low-speed impact during congestion. No injuries reported; lane cleared by Traffic Police.',
+          },
+        ],
+        ambulances: [
+          { id: 'AMB-OD-01', type: 'ALS', status: 'En Route', driver: 'Subrat Sahoo', phone: '+91 94370 11201', base: 'Jaydev Vihar', lat: 20.304, lng: 85.818, fuel: 84 },
+          { id: 'AMB-OD-02', type: 'ICU-on-Wheels', status: 'On Scene', driver: 'Bikash Nayak', phone: '+91 94370 11202', base: 'Vani Vihar', lat: 20.292, lng: 85.854, fuel: 67 },
+          { id: 'AMB-OD-03', type: 'ALS', status: 'Available', driver: 'Prakash Das', phone: '+91 94370 11203', base: 'Khandagiri', lat: 20.258, lng: 85.785, fuel: 92 },
+          { id: 'AMB-OD-04', type: 'BLS', status: 'Available', driver: 'Manoj Panda', phone: '+91 94370 11204', base: 'Master Canteen', lat: 20.268, lng: 85.841, fuel: 78 },
+          { id: 'AMB-OD-05', type: 'BLS', status: 'Available', driver: 'Rakesh Swain', phone: '+91 94370 11205', base: 'Damana Square', lat: 20.328, lng: 85.822, fuel: 89 },
+          { id: 'AMB-OD-06', type: 'ICU-on-Wheels', status: 'Maintenance', driver: 'Deepak Behera', phone: '+91 94370 11206', base: 'AIIMS Depot', lat: 20.231, lng: 85.775, fuel: 45 },
+        ],
+        hospitals: [
+          { id: 'HSP-01', name: 'AIIMS Bhubaneswar', area: 'Sijua, Patrapada', lat: 20.2309, lng: 85.7750, erBeds: 14, erTotal: 40, icuBeds: 6, icuTotal: 28, ventilators: 9, traumaCenter: true, phone: '0674-2476789' },
+          { id: 'HSP-02', name: 'Apollo Hospitals Bhubaneswar', area: 'Gajapati Nagar', lat: 20.3054, lng: 85.8317, erBeds: 8, erTotal: 24, icuBeds: 4, icuTotal: 20, ventilators: 6, traumaCenter: true, phone: '0674-6661066' },
+          { id: 'HSP-03', name: 'Kalinga Hospital', area: 'Chandrasekharpur', lat: 20.3168, lng: 85.8178, erBeds: 11, erTotal: 22, icuBeds: 5, icuTotal: 16, ventilators: 5, traumaCenter: true, phone: '0674-6665200' },
+          { id: 'HSP-04', name: 'SUM Ultimate Medicare', area: 'Kalinga Nagar', lat: 20.2856, lng: 85.7712, erBeds: 16, erTotal: 32, icuBeds: 7, icuTotal: 24, ventilators: 11, traumaCenter: true, phone: '0674-2386281' },
+          { id: 'HSP-05', name: 'Capital Hospital', area: 'Unit 6, Bhubaneswar', lat: 20.2617, lng: 85.8229, erBeds: 9, erTotal: 30, icuBeds: 2, icuTotal: 12, ventilators: 4, traumaCenter: false, phone: '0674-2391983' },
+        ],
+        notifications: [
+          { id: 'N-1', type: 'critical', title: 'Critical Accident Detected', message: 'INC-2026-103 at KIIT Square, Patia needs immediate ALS dispatch.', time: '2 min ago', read: false },
+          { id: 'N-2', type: 'warning', title: 'Green Corridor Requested', message: 'Traffic Police requested signal clearance on NH-16 Rasulgarh -> Apollo.', time: '14 min ago', read: false },
+          { id: 'N-3', type: 'success', title: 'Incident Resolved', message: 'INC-2026-104 at Master Canteen cleared with zero casualties.', time: '1 hr ago', read: true },
+        ],
+        messages: [
+          { id: 'M-1', sender: 'Control Centre', target: 'Traffic Police', text: 'Please activate green corridor from Rasulgarh Overbridge to Apollo Hospitals.', time: '15:46' },
+          { id: 'M-2', sender: 'Apollo ER', target: 'Control Centre', text: 'Trauma bay #3 prepared for incoming patient from INC-2026-101.', time: '15:50' },
+        ],
+        users: [
+          { id: 'U-01', name: 'Ananya Mohanty', email: 'ananya@roadresq.in', role: 'superadmin', active: true, lastActive: 'Just now' },
+          { id: 'U-02', name: 'Rohan Tripathy', email: 'operator@roadresq.in', role: 'operator', active: true, lastActive: '3 min ago' },
+          { id: 'U-03', name: 'Dr. Siddharth Jena', email: 'siddharth@apollo.in', role: 'hospital', active: true, lastActive: '12 min ago' },
+          { id: 'U-04', name: 'Insp. Kavita Das', email: 'kavita.tp@odishapolice.in', role: 'police', active: true, lastActive: '18 min ago' },
+          { id: 'U-05', name: 'Subrat Sahoo', email: 'amb01@roadresq.in', role: 'ambulance', active: true, lastActive: '5 min ago' },
+          { id: 'U-06', name: 'Priya Pati', email: 'priya.citizen@gmail.com', role: 'citizen', active: true, lastActive: '1 hr ago' },
+        ],
+      };
+    }
+
+    /**
+     * 4. MockStore (localStorage persistence)
+     */
+    const MockStore = {
+      state: null,
+
+      init() {
+        try {
+          const saved = localStorage.getItem(RoadResQConfig.STORAGE_KEY);
+          this.state = saved ? JSON.parse(saved) : getDefaultState();
+        } catch (e) {
+          this.state = getDefaultState();
+        }
+      },
+
+      save() {
+        try {
+          localStorage.setItem(RoadResQConfig.STORAGE_KEY, JSON.stringify(this.state));
+        } catch (e) {
+          console.error('Failed to persist state:', e);
+        }
+      },
+
+      resetAll() {
+        const user = this.state.currentUser;
+        this.state = getDefaultState();
+        this.state.currentUser = user;
+        this.save();
+        ToastService.show('Demo data reset to default Bhubaneswar snapshot.', 'info');
+        AppShell.updateNotificationBadge();
+        UIRenderer.renderCurrentView();
+      },
+
+      addNotification(type, title, message) {
+        this.state.notifications.unshift({
+          id: 'N-' + Date.now(),
+          type,
+          title,
+          message,
+          time: 'Just now',
+          read: false,
+        });
+        this.save();
+        AppShell.updateNotificationBadge();
+      },
+
+      markAllNotificationsRead() {
+        this.state.notifications.forEach(n => (n.read = true));
+        this.save();
+        AppShell.updateNotificationBadge();
+        AppShell.renderNotificationDropdown();
+        ToastService.show('All notifications marked as read.', 'success');
+      },
+    };
+
+    /**
+     * 5. ApiClient Stub (Ready for Java 21 Spring Boot REST API)
+     */
+    const ApiClient = {
+      async fetchIncidents() {
+        return Promise.resolve(MockStore.state.incidents);
+      },
+      async createIncident(payload) {
+        return Promise.resolve({ status: 'ok', data: payload });
+      },
+      async predictSeverity(features) {
+        return Promise.resolve(MLService.calculate(features));
+      },
+    };
+
+    /**
+     * 6. ToastService (Neo-brutalist pastel toasts)
+     */
+    const ToastService = {
+      show(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const colors = {
+          success: 'bg-pastelMint text-ink',
+          danger: 'bg-critRed text-white',
+          warning: 'bg-pastelYellow text-ink',
+          info: 'bg-pastelSky text-ink',
+        };
+        const icons = {
+          success: 'fa-circle-check',
+          danger: 'fa-circle-exclamation',
+          warning: 'fa-triangle-exclamation',
+          info: 'fa-circle-info',
+        };
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-2xl border-2 border-ink shadow-[3px_3px_0px_#111111] text-xs font-bold transition-all duration-300 ${colors[type] || colors.info}`;
+        toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-sm mt-0.5"></i><span class="flex-1">${message}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateX(20px)';
+          setTimeout(() => toast.remove(), 300);
+        }, 3500);
+      },
+    };
+
+    /**
+     * 7. AuthService & AuthUI
+     */
+    const AuthService = {
+      quickLogin(role) {
+        const demoUsers = {
+          citizen: { name: 'Priya Pati', email: 'priya.citizen@gmail.com', role: 'citizen' },
+          ambulance: { name: 'Subrat Sahoo', email: 'amb01@roadresq.in', role: 'ambulance' },
+          hospital: { name: 'Dr. Siddharth Jena', email: 'siddharth@apollo.in', role: 'hospital' },
+          police: { name: 'Insp. Kavita Das', email: 'kavita.tp@odishapolice.in', role: 'police' },
+          operator: { name: 'Rohan Tripathy', email: 'operator@roadresq.in', role: 'operator' },
+          superadmin: { name: 'Ananya Mohanty', email: 'ananya@roadresq.in', role: 'superadmin' },
+        };
+        MockStore.state.currentUser = demoUsers[role] || demoUsers.operator;
+        MockStore.save();
+        AppShell.boot();
+        ToastService.show(`Signed in as ${RoleConfig[role].label}`, 'success');
+      },
+      logout() {
+        MockStore.state.currentUser = null;
+        MockStore.save();
+        document.getElementById('app-shell').classList.add('hidden');
+        document.getElementById('auth-screen').classList.remove('hidden');
+        ToastService.show('Signed out successfully.', 'info');
+      },
+    };
+
+    const AuthUI = {
+      switchTab(tab) {
+        const isLogin = tab === 'login';
+        document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+        document.getElementById('register-form').classList.toggle('hidden', isLogin);
+        document.getElementById('tab-login').className = isLogin
+          ? 'flex-1 py-2.5 text-sm neo-btn-pink'
+          : 'flex-1 py-2.5 text-sm neo-btn-white';
+        document.getElementById('tab-register').className = !isLogin
+          ? 'flex-1 py-2.5 text-sm neo-btn-pink'
+          : 'flex-1 py-2.5 text-sm neo-btn-white';
+      },
+      handleLogin(e) {
+        e.preventDefault();
+        const email = document.getElementById('login-email').value.trim();
+        const role = document.getElementById('login-role').value;
+        const namePart = email.split('@')[0].replace(/[._]/g, ' ');
+        const formattedName = namePart.replace(/\b\w/g, l => l.toUpperCase());
+        MockStore.state.currentUser = { name: formattedName, email, role };
+        MockStore.save();
+        AppShell.boot();
+        ToastService.show(`Welcome back, ${formattedName}!`, 'success');
+      },
+      handleRegister(e) {
+        e.preventDefault();
+        const name = document.getElementById('reg-name').value.trim();
+        const email = document.getElementById('reg-email').value.trim();
+        const role = document.getElementById('reg-role').value;
+        MockStore.state.users.unshift({
+          id: 'U-' + Math.floor(100 + Math.random() * 900),
+          name,
+          email,
+          role,
+          active: true,
+          lastActive: 'Just now',
+        });
+        MockStore.state.currentUser = { name, email, role };
+        MockStore.save();
+        AppShell.boot();
+        ToastService.show(`Account created for ${name} (${RoleConfig[role].short}).`, 'success');
+      },
+    };
+
+    /**
+     * 8. MLService (Simulated Python ML Accident Severity Calculator)
+     */
+    const MLService = {
+      calculate({ speed, vehicle, airbags, passengers, weather, road }) {
+        let score = 15;
+        score += Math.min(40, (speed / 120) * 42);
+        const vehicleWeights = { two_wheeler: 16, sedan: 10, suv: 7, bus_truck: 18 };
+        score += vehicleWeights[vehicle] || 10;
+        if (airbags === 'deployed') score += 14;
+        else if (airbags === 'failed') score += 20;
+        score += Math.min(12, passengers * 2.5);
+        const weatherWeights = { clear: 0, rain: 9, fog: 11, night: 7 };
+        score += weatherWeights[weather] || 0;
+        const roadWeights = { city: 3, highway: 10, junction: 7 };
+        score += roadWeights[road] || 4;
+
+        score = Math.min(99, Math.max(8, Math.round(score)));
+        const tier = score >= 75 ? 'Critical' : score >= 45 ? 'Moderate' : 'Minor';
+        const ambulanceTier = score >= 75 ? 'ALS / ICU-on-Wheels' : score >= 45 ? 'ALS Unit' : 'BLS Unit';
+
+        return {
+          score,
+          tier,
+          ambulanceTier,
+          factors: [
+            { label: 'Impact Speed', impact: Math.round((speed / 120) * 100) },
+            { label: 'Vehicle Vulnerability', impact: Math.round(((vehicleWeights[vehicle] || 10) / 18) * 100) },
+            { label: 'Airbag / Safety Trigger', impact: airbags === 'failed' ? 95 : airbags === 'deployed' ? 75 : 20 },
+            { label: 'Weather & Visibility', impact: Math.round(((weatherWeights[weather] || 0) / 11) * 100) },
+            { label: 'Road Environment', impact: Math.round(((roadWeights[road] || 4) / 10) * 100) },
+          ],
+        };
+      },
+    };
+
+    /**
+     * 9. MapService (Leaflet.js with CartoDB Positron Light tiles)
+     */
+    const MapService = {
+      map: null,
+      layers: { incidents: null, ambulances: null, hospitals: null, routes: null },
+
+      init(containerId = 'bbsr-map') {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        if (this.map) {
+          this.map.remove();
+          this.map = null;
+        }
+        this.map = L.map(containerId, { zoomControl: true }).setView(RoadResQConfig.REGION.center, RoadResQConfig.REGION.zoom);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+          attribution: '&copy; OpenStreetMap &copy; CARTO | Demo Map Data',
+          maxZoom: 19,
+        }).addTo(this.map);
+
+        this.layers.incidents = L.layerGroup().addTo(this.map);
+        this.layers.ambulances = L.layerGroup().addTo(this.map);
+        this.layers.hospitals = L.layerGroup().addTo(this.map);
+        this.layers.routes = L.layerGroup().addTo(this.map);
+        this.populate();
+      },
+
+      populate() {
+        if (!this.map) return;
+        this.layers.incidents.clearLayers();
+        this.layers.ambulances.clearLayers();
+        this.layers.hospitals.clearLayers();
+        this.layers.routes.clearLayers();
+
+        // Incidents
+        MockStore.state.incidents.forEach(inc => {
+          const color = inc.severity === 'Critical' ? '#FF4D6D' : inc.severity === 'Moderate' ? '#FFD166' : '#52B788';
+          const marker = L.circleMarker([inc.lat, inc.lng], {
+            radius: inc.severity === 'Critical' ? 11 : 9,
+            fillColor: color,
+            color: '#111111',
+            weight: 2.5,
+            fillOpacity: 1,
+          }).bindPopup(`
+            <div class="text-xs space-y-1 font-sans">
+              <div class="font-extrabold text-ink">${inc.id} • ${inc.severity}</div>
+              <div class="text-mutedInk font-semibold">${inc.title}</div>
+              <div class="text-mutedInk"><i class="fa-solid fa-location-dot mr-1 text-hotPink"></i>${inc.location}</div>
+              <div class="pt-1.5">
+                <button onclick="UIRenderer.openIncidentModal('${inc.id}')" class="px-2.5 py-1 rounded-lg bg-[#FF5C9F] border border-[#111111] text-white font-bold text-[11px]">Details</button>
+              </div>
+            </div>
+          `);
+          this.layers.incidents.addLayer(marker);
+        });
+
+        // Ambulances
+        MockStore.state.ambulances.forEach(amb => {
+          const color = amb.status === 'Available' ? '#D8F3DC' : amb.status === 'En Route' ? '#FFF2A6' : '#DBEAFE';
+          const icon = L.divIcon({
+            className: '',
+            html: `<div style="background:${color};width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;border:2px solid #111111;box-shadow:2px 2px 0 #111111;color:#111111;font-size:12px;"><i class="fa-solid fa-truck-medical"></i></div>`,
+            iconSize: [28, 28],
+            iconAnchor: [14, 14],
+          });
+          const marker = L.marker([amb.lat, amb.lng], { icon }).bindPopup(`
+            <div class="text-xs space-y-1">
+              <div class="font-extrabold text-ink">${amb.id} (${amb.type})</div>
+              <div class="text-mutedInk font-semibold">Status: ${amb.status}</div>
+              <div class="text-mutedInk">Driver: ${amb.driver}</div>
+              <div class="text-mutedInk">Base: ${amb.base}</div>
+            </div>
+          `);
+          this.layers.ambulances.addLayer(marker);
+        });
+
+        // Hospitals
+        MockStore.state.hospitals.forEach(h => {
+          const icon = L.divIcon({
+            className: '',
+            html: `<div style="background:#FF5C9F;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #111111;box-shadow:2px 2px 0 #111111;color:#fff;font-size:12px;"><i class="fa-solid fa-hospital"></i></div>`,
+            iconSize: [28, 28],
+            iconAnchor: [14, 14],
+          });
+          const marker = L.marker([h.lat, h.lng], { icon }).bindPopup(`
+            <div class="text-xs space-y-1">
+              <div class="font-extrabold text-ink">${h.name}</div>
+              <div class="text-mutedInk font-semibold">ER Beds: ${h.erBeds}/${h.erTotal} | ICU: ${h.icuBeds}/${h.icuTotal}</div>
+              <div class="text-mutedInk">${h.area}</div>
+            </div>
+          `);
+          this.layers.hospitals.addLayer(marker);
+        });
+
+        // Simulated Route Polyline
+        const activeInc = MockStore.state.incidents.find(i => i.status !== 'Resolved');
+        const amb = MockStore.state.ambulances.find(a => a.id === activeInc?.assignedAmbulance) || MockStore.state.ambulances[0];
+        const hosp = MockStore.state.hospitals[1];
+        if (activeInc && amb && hosp) {
+          L.polyline([[amb.lat, amb.lng], [activeInc.lat, activeInc.lng]], { color: '#FF5C9F', weight: 4, dashArray: '7, 7' }).addTo(this.layers.routes);
+          L.polyline([[activeInc.lat, activeInc.lng], [hosp.lat, hosp.lng]], { color: '#111111', weight: 4 }).addTo(this.layers.routes);
+        }
+      },
+
+      toggleLayer(layerName, checked) {
+        if (!this.map || !this.layers[layerName]) return;
+        if (checked) this.layers[layerName].addTo(this.map);
+        else this.map.removeLayer(this.layers[layerName]);
+      },
+    };
+
+    /**
+     * 10. AppShell (Sidebar, Topbar, Navigation, Modals)
+     */
+    const AppShell = {
+      currentView: 'dashboard',
+      isCollapsed: false,
+
+      boot() {
+        const user = MockStore.state.currentUser;
+        if (!user) return;
+        document.getElementById('auth-screen').classList.add('hidden');
+        document.getElementById('app-shell').classList.remove('hidden');
+
+        const rc = RoleConfig[user.role] || RoleConfig.operator;
+        document.getElementById('header-avatar').textContent = rc.avatar;
+        document.getElementById('header-user-name').textContent = user.name;
+        document.getElementById('header-user-role').textContent = rc.short;
+        document.getElementById('sidebar-avatar').textContent = rc.avatar;
+        document.getElementById('sidebar-user-name').textContent = user.name;
+        document.getElementById('sidebar-user-role').textContent = rc.short;
+        document.getElementById('dd-user-name').textContent = user.name;
+        document.getElementById('dd-user-email').textContent = user.email;
+
+        this.renderSidebar(rc);
+        this.updateNotificationBadge();
+        this.navigate(rc.modules.includes(this.currentView) ? this.currentView : 'dashboard');
+      },
+
+      renderSidebar(rc) {
+        const nav = document.getElementById('sidebar-nav');
+        nav.innerHTML = `<p class="sidebar-label px-2 pt-1 pb-1 text-[10px] font-extrabold tracking-widest text-mutedInk uppercase">Main Menu</p>` +
+          NavModules.filter(m => rc.modules.includes(m.id))
+          .map(m => `
+            <button data-view="${m.id}" onclick="AppShell.navigate('${m.id}')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-ink hover:bg-blushSoft transition">
+              <i class="fa-solid ${m.icon} w-5 text-center shrink-0"></i>
+              <span class="sidebar-label truncate">${m.label}</span>
+            </button>
+          `)
+          .join('');
+      },
+
+      navigate(viewId) {
+        const user = MockStore.state.currentUser;
+        const rc = RoleConfig[user.role];
+        if (!rc.modules.includes(viewId)) {
+          ToastService.show('Your current role does not have permission for this module.', 'warning');
+          return;
+        }
+        this.currentView = viewId;
+        document.querySelectorAll('.nav-item').forEach(btn => {
+          const active = btn.dataset.view === viewId;
+          btn.className = active
+            ? 'nav-item w-full flex items-center gap-3 px-3 py-2.5 neo-btn-pink text-xs'
+            : 'nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-ink hover:bg-blushSoft transition';
+        });
+        this.toggleMobileSidebar(false);
+        UIRenderer.renderCurrentView();
+      },
+
+      toggleCollapse() {
+        this.isCollapsed = !this.isCollapsed;
+        const sidebar = document.getElementById('sidebar');
+        sidebar.classList.toggle('w-64', !this.isCollapsed);
+        sidebar.classList.toggle('w-[78px]', this.isCollapsed);
+        document.querySelectorAll('.sidebar-label').forEach(el => el.classList.toggle('hidden', this.isCollapsed));
+        document.getElementById('collapse-icon').className = this.isCollapsed ? 'fa-solid fa-chevron-right' : 'fa-solid fa-chevron-left';
+      },
+
+      toggleMobileSidebar(open) {
+        document.getElementById('sidebar').classList.toggle('-translate-x-full', !open);
+        document.getElementById('sidebar-backdrop').classList.toggle('hidden', !open);
+      },
+
+      toggleDropdown(id) {
+        const target = document.getElementById(id);
+        const isHidden = target.classList.contains('hidden');
+        this.closeDropdowns();
+        if (isHidden) {
+          target.classList.remove('hidden');
+          if (id === 'notif-dropdown') this.renderNotificationDropdown();
+        }
+      },
+
+      closeDropdowns() {
+        document.getElementById('notif-dropdown').classList.add('hidden');
+        document.getElementById('profile-dropdown').classList.add('hidden');
+      },
+
+      updateNotificationBadge() {
+        const unread = MockStore.state.notifications.filter(n => !n.read).length;
+        const badge = document.getElementById('notif-badge');
+        badge.textContent = unread;
+        badge.classList.toggle('hidden', unread === 0);
+      },
+
+      renderNotificationDropdown() {
+        const list = document.getElementById('notif-dropdown-list');
+        if (!MockStore.state.notifications.length) {
+          list.innerHTML = `<p class="p-4 text-xs font-semibold text-mutedInk text-center">No notifications</p>`;
+          return;
+        }
+        list.innerHTML = MockStore.state.notifications.slice(0, 8).map(n => `
+          <div class="px-4 py-3 text-xs ${n.read ? 'opacity-65 bg-white' : 'bg-pastelYellow/25'}">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-extrabold ${n.type === 'critical' ? 'text-critRed' : n.type === 'warning' ? 'text-amber-600' : 'text-okGreen'}">${n.title}</span>
+              <span class="text-[10px] font-semibold text-mutedInk">${n.time}</span>
+            </div>
+            <p class="text-ink font-medium leading-relaxed">${n.message}</p>
+          </div>
+        `).join('');
+      },
+
+      openModal(html) {
+        document.getElementById('modal-content').innerHTML = html;
+        const overlay = document.getElementById('modal-overlay');
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+      },
+
+      closeModal() {
+        const overlay = document.getElementById('modal-overlay');
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      },
+    };
+
+    document.addEventListener('click', e => {
+      if (!e.target.closest('header .relative')) AppShell.closeDropdowns();
+    });
+
+    /**
+     * 11. UIRenderer (All 10 Modules Styled in Pastel Pink Neo-Brutalist Theme)
+     */
+    const UIRenderer = {
+      searchQuery: '',
+      charts: {},
+
+      handleGlobalSearch(q) {
+        this.searchQuery = q.trim().toLowerCase();
+        if (AppShell.currentView === 'dashboard') this.renderDashboard();
+      },
+
+      severityBadge(sev) {
+        const map = {
+          Critical: 'bg-critRed text-white',
+          Moderate: 'bg-modAmber text-ink',
+          Minor: 'bg-okGreen text-white',
+        };
+        return `<span class="neo-pill px-2.5 py-0.5 text-[11px] inline-block ${map[sev] || map.Minor}">${sev}</span>`;
+      },
+
+      statusBadge(status) {
+        const map = {
+          Active: 'bg-pastelBlush text-critRed',
+          Dispatched: 'bg-pastelSky text-ink',
+          'En Route': 'bg-pastelYellow text-ink',
+          'On Scene': 'bg-purple-100 text-ink',
+          Resolved: 'bg-pastelMint text-ink',
+          Available: 'bg-pastelMint text-ink',
+          Maintenance: 'bg-slate-200 text-mutedInk',
+        };
+        return `<span class="neo-pill px-2.5 py-0.5 text-[11px] inline-block ${map[status] || 'bg-white text-ink'}">${status}</span>`;
+      },
+
+      renderCurrentView() {
+        const v = AppShell.currentView;
+        if (v === 'dashboard') this.renderDashboard();
+        else if (v === 'report') this.renderReportIncident();
+        else if (v === 'map') this.renderMapView();
+        else if (v === 'ml') this.renderMLView();
+        else if (v === 'ambulances') this.renderAmbulances();
+        else if (v === 'hospitals') this.renderHospitals();
+        else if (v === 'routes') this.renderRoutes();
+        else if (v === 'coordination') this.renderCoordination();
+        else if (v === 'analytics') this.renderAnalytics();
+        else if (v === 'users') this.renderUsers();
+      },
+
+      // -------- MODULE 1: MAIN DASHBOARD --------
+      renderDashboard() {
+        const user = MockStore.state.currentUser;
+        const rc = RoleConfig[user.role];
+        const activeCount = MockStore.state.incidents.filter(i => i.status !== 'Resolved').length;
+        const dispatchedCount = MockStore.state.ambulances.filter(a => a.status === 'En Route' || a.status === 'On Scene').length;
+        const icuTotalAvail = MockStore.state.hospitals.reduce((acc, h) => acc + h.icuBeds, 0);
+
+        const filtered = MockStore.state.incidents.filter(i =>
+          !this.searchQuery ||
+          i.id.toLowerCase().includes(this.searchQuery) ||
+          i.location.toLowerCase().includes(this.searchQuery) ||
+          i.title.toLowerCase().includes(this.searchQuery)
+        );
+
+        document.getElementById('main-content').innerHTML = `
+          <div class="space-y-8">
+            <!-- ShipCheck-Inspired Double-Rounded Hero Welcome Frame -->
+            <div class="neo-hero-frame p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative">
+              <div class="space-y-2 max-w-2xl">
+                <span class="neo-pill inline-flex items-center gap-1.5 px-3 py-1 bg-pastelYellow text-xs text-ink mb-1">
+                  <i class="fa-solid fa-sparkles text-hotPink"></i> Welcome back, ${user.name}
+                </span>
+                <h2 class="pop-title text-3xl sm:text-4xl font-bold leading-tight">
+                  Coordinate response.
+                </h2>
+                <p class="font-display text-xl sm:text-2xl font-bold text-hotPinkDark">
+                  Protect Bhubaneswar roads.
+                </p>
+                <p class="text-sm text-mutedInk font-medium pt-1">
+                  ${rc.greeting}
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-3 shrink-0">
+                <button onclick="UIRenderer.simulateAccidentAlert()" class="px-4 py-3 neo-btn-white text-xs flex items-center gap-2">
+                  <i class="fa-solid fa-bolt text-amber-500"></i> Trigger Alert
+                </button>
+                <button onclick="AppShell.navigate('map')" class="px-5 py-3 neo-btn-pink text-sm flex items-center gap-2">
+                  Open Live Map <i class="fa-solid fa-arrow-right"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Section Heading -->
+            <div>
+              <h3 class="pop-title-sm text-2xl font-bold">Emergency Command Stats</h3>
+              <p class="text-xs text-mutedInk font-medium mt-0.5">Live-style simulated metrics across Bhubaneswar, Odisha (PanIIT 2027 Demo).</p>
+            </div>
+
+            <!-- 3D Pastel KPI Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+              <div class="neo-card p-5 flex flex-col justify-between gap-4">
+                <div class="flex items-start justify-between">
+                  <div class="w-12 h-12 neo-icon-box bg-pastelBlush flex items-center justify-center text-critRed text-xl ${activeCount > 0 ? 'pulse-red' : ''}">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                  </div>
+                  <span class="neo-pill px-2 py-0.5 bg-pastelBlush text-[10px] text-critRed">Active</span>
+                </div>
+                <div>
+                  <p class="text-xs font-bold text-mutedInk">Active Incidents</p>
+                  <p class="text-3xl font-extrabold text-ink mt-0.5">${activeCount}</p>
+                </div>
+              </div>
+
+              <div class="neo-card p-5 flex flex-col justify-between gap-4">
+                <div class="flex items-start justify-between">
+                  <div class="w-12 h-12 neo-icon-box bg-pastelYellow flex items-center justify-center text-ink text-xl">
+                    <i class="fa-solid fa-truck-medical"></i>
+                  </div>
+                  <span class="neo-pill px-2 py-0.5 bg-pastelYellow text-[10px] text-ink">Fleet</span>
+                </div>
+                <div>
+                  <p class="text-xs font-bold text-mutedInk">Ambulances Dispatched</p>
+                  <p class="text-3xl font-extrabold text-ink mt-0.5">${dispatchedCount} <span class="text-sm font-bold text-mutedInk">/ ${MockStore.state.ambulances.length}</span></p>
+                </div>
+              </div>
+
+              <div class="neo-card p-5 flex flex-col justify-between gap-4">
+                <div class="flex items-start justify-between">
+                  <div class="w-12 h-12 neo-icon-box bg-pastelSky flex items-center justify-center text-ink text-xl">
+                    <i class="fa-solid fa-stopwatch"></i>
+                  </div>
+                  <span class="neo-pill px-2 py-0.5 bg-pastelSky text-[10px] text-ink">Simulated</span>
+                </div>
+                <div>
+                  <p class="text-xs font-bold text-mutedInk">Avg. Response Time</p>
+                  <p class="text-3xl font-extrabold text-ink mt-0.5">7.4 <span class="text-sm font-bold text-mutedInk">min</span></p>
+                </div>
+              </div>
+
+              <div class="neo-card p-5 flex flex-col justify-between gap-4">
+                <div class="flex items-start justify-between">
+                  <div class="w-12 h-12 neo-icon-box bg-pastelMint flex items-center justify-center text-ink text-xl">
+                    <i class="fa-solid fa-bed-pulse"></i>
+                  </div>
+                  <span class="neo-pill px-2 py-0.5 bg-pastelMint text-[10px] text-ink">Ready</span>
+                </div>
+                <div>
+                  <p class="text-xs font-bold text-mutedInk">ICU Beds Available</p>
+                  <p class="text-3xl font-extrabold text-ink mt-0.5">${icuTotalAvail}</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Emergency Activity Table -->
+            <div class="neo-card overflow-hidden">
+              <div class="px-6 py-4 border-b-2 border-ink bg-blushSoft flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 class="font-display text-lg font-bold text-ink">Emergency Activity Log</h3>
+                  <p class="text-xs font-medium text-mutedInk">Bhubaneswar demonstration incidents • Click View for dispatch & details</p>
+                </div>
+                <select id="dash-sev-filter" onchange="UIRenderer.filterDashboardTable(this.value)" class="px-3 py-2 neo-input text-xs font-bold">
+                  <option value="all">All Severities</option>
+                  <option value="Critical">Critical</option>
+                  <option value="Moderate">Moderate</option>
+                  <option value="Minor">Minor</option>
+                </select>
+              </div>
+              <div class="overflow-x-auto bg-white">
+                <table class="w-full text-left border-collapse">
+                  <thead class="bg-pastelYellow/40 border-b-2 border-ink text-[11px] uppercase tracking-wider font-extrabold text-ink">
+                    <tr>
+                      <th class="px-5 py-3.5">Incident ID</th>
+                      <th class="px-5 py-3.5">Description & Location</th>
+                      <th class="px-5 py-3.5">Severity</th>
+                      <th class="px-5 py-3.5">Status</th>
+                      <th class="px-5 py-3.5">Assigned Unit</th>
+                      <th class="px-5 py-3.5 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dash-table-body" class="divide-y divide-ink/10 text-xs">
+                    ${filtered.map(i => `
+                      <tr class="hover:bg-blushSoft/60 transition" data-severity="${i.severity}">
+                        <td class="px-5 py-4 font-mono font-extrabold text-hotPinkDark">${i.id}</td>
+                        <td class="px-5 py-4">
+                          <p class="font-bold text-ink">${i.title}</p>
+                          <p class="text-mutedInk font-medium mt-0.5"><i class="fa-solid fa-location-dot text-hotPink mr-1"></i>${i.location} • ${i.reportedAt}</p>
+                        </td>
+                        <td class="px-5 py-4">${this.severityBadge(i.severity)}</td>
+                        <td class="px-5 py-4">${this.statusBadge(i.status)}</td>
+                        <td class="px-5 py-4 font-bold text-ink">${i.assignedAmbulance || '<span class="text-critRed">Unassigned</span>'}</td>
+                        <td class="px-5 py-4 text-right">
+                          <button onclick="UIRenderer.openIncidentModal('${i.id}')" class="px-3.5 py-1.5 neo-btn-white text-[11px]">
+                            View <i class="fa-solid fa-arrow-right ml-1"></i>
+                          </button>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      filterDashboardTable(sev) {
+        document.querySelectorAll('#dash-table-body tr').forEach(row => {
+          row.classList.toggle('hidden', sev !== 'all' && row.dataset.severity !== sev);
+        });
+      },
+
+      simulateAccidentAlert() {
+        const lm = BhubaneswarLandmarks[Math.floor(Math.random() * BhubaneswarLandmarks.length)];
+        const newId = 'INC-2026-' + Math.floor(200 + Math.random() * 799);
+        const newInc = {
+          id: newId,
+          title: 'Automated impact sensor alert',
+          location: lm.name,
+          lat: lm.lat,
+          lng: lm.lng,
+          severity: 'Critical',
+          score: 86,
+          status: 'Active',
+          vehicles: 2,
+          casualties: 1,
+          assignedAmbulance: null,
+          assignedHospital: 'AIIMS Bhubaneswar',
+          reportedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          description: 'Simulated telemetry spike detected sudden deceleration & airbag trigger. Demo alert for evaluation.',
+        };
+        MockStore.state.incidents.unshift(newInc);
+        MockStore.addNotification('critical', `Simulated Alert: ${newId}`, `Potential critical crash detected at ${lm.name}.`);
+        MockStore.save();
+        ToastService.show(`Simulated critical alert ${newId} added at ${lm.name}!`, 'danger');
+        this.renderDashboard();
+      },
+
+      openIncidentModal(id) {
+        const inc = MockStore.state.incidents.find(i => i.id === id);
+        if (!inc) return;
+        const availableAmbs = MockStore.state.ambulances.filter(a => a.status === 'Available');
+        AppShell.openModal(`
+          <div class="flex items-start justify-between mb-4">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                <span class="font-mono text-xs text-hotPinkDark font-extrabold">${inc.id}</span>
+                ${this.severityBadge(inc.severity)}
+                ${this.statusBadge(inc.status)}
+              </div>
+              <h3 class="font-display text-xl font-bold text-ink">${inc.title}</h3>
+            </div>
+            <button onclick="AppShell.closeModal()" class="w-8 h-8 neo-btn-white flex items-center justify-center text-xs">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4 text-xs">
+            <div class="p-3 rounded-xl bg-pastelSky/40 border-2 border-ink">
+              <p class="text-mutedInk font-bold">Location</p>
+              <p class="font-extrabold text-ink mt-0.5">${inc.location}</p>
+            </div>
+            <div class="p-3 rounded-xl bg-pastelYellow/50 border-2 border-ink">
+              <p class="text-mutedInk font-bold">AI Severity Score</p>
+              <p class="font-extrabold text-ink mt-0.5">${inc.score} / 100</p>
+            </div>
+            <div class="p-3 rounded-xl bg-pastelBlush border-2 border-ink">
+              <p class="text-mutedInk font-bold">Vehicles / Casualties</p>
+              <p class="font-extrabold text-ink mt-0.5">${inc.vehicles} / ${inc.casualties}</p>
+            </div>
+          </div>
+          <p class="text-xs font-medium text-mutedInk leading-relaxed mb-5">${inc.description}</p>
+          <div class="border-t-2 border-dashed border-ink/20 pt-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="modal-dispatch-amb" class="px-3 py-2 neo-input text-xs font-bold">
+                ${availableAmbs.length ? availableAmbs.map(a => `<option value="${a.id}">${a.id} (${a.type}) - ${a.base}</option>`).join('') : '<option value="">No available units</option>'}
+              </select>
+              <button onclick="UIRenderer.dispatchFromModal('${inc.id}')" class="px-4 py-2 neo-btn-pink text-xs">
+                Dispatch Unit
+              </button>
+            </div>
+            <button onclick="UIRenderer.resolveIncident('${inc.id}')" class="px-4 py-2 rounded-xl bg-pastelMint border-2 border-ink shadow-[3px_3px_0px_#111111] text-ink text-xs font-bold hover:bg-okGreen hover:text-white transition">
+              <i class="fa-solid fa-check mr-1"></i> Mark Resolved
+            </button>
+          </div>
+        `);
+      },
+
+      dispatchFromModal(incId) {
+        const ambId = document.getElementById('modal-dispatch-amb').value;
+        if (!ambId) return ToastService.show('No available ambulances right now.', 'warning');
+        const inc = MockStore.state.incidents.find(i => i.id === incId);
+        const amb = MockStore.state.ambulances.find(a => a.id === ambId);
+        if (inc && amb) {
+          inc.assignedAmbulance = amb.id;
+          inc.status = 'Dispatched';
+          amb.status = 'En Route';
+          MockStore.addNotification('warning', 'Ambulance Dispatched', `${amb.id} dispatched to ${inc.id} (${inc.location}).`);
+          MockStore.save();
+          AppShell.closeModal();
+          ToastService.show(`${amb.id} dispatched to ${inc.id}.`, 'success');
+          this.renderCurrentView();
+        }
+      },
+
+      resolveIncident(incId) {
+        const inc = MockStore.state.incidents.find(i => i.id === incId);
+        if (inc) {
+          inc.status = 'Resolved';
+          const amb = MockStore.state.ambulances.find(a => a.id === inc.assignedAmbulance);
+          if (amb) amb.status = 'Available';
+          MockStore.addNotification('success', 'Incident Resolved', `${inc.id} marked resolved.`);
+          MockStore.save();
+          AppShell.closeModal();
+          ToastService.show(`${inc.id} resolved successfully.`, 'success');
+          this.renderCurrentView();
+        }
+      },
+
+      // -------- MODULE 2: ACCIDENT REPORTING --------
+      renderReportIncident() {
+        document.getElementById('main-content').innerHTML = `
+          <div class="max-w-3xl mx-auto space-y-6">
+            <div>
+              <h2 class="pop-title text-3xl font-bold">Report an Accident</h2>
+              <p class="text-sm font-medium text-mutedInk mt-1">Submit a new incident in Bhubaneswar. It will appear immediately on the dashboard & emergency map.</p>
+            </div>
+            <form onsubmit="UIRenderer.submitIncident(event)" class="neo-card p-6 space-y-5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-ink mb-1.5">Incident Headline</label>
+                  <input type="text" id="rep-title" required placeholder="e.g., Car collision near signal" class="w-full px-3.5 py-2.5 neo-input text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-ink mb-1.5">Bhubaneswar Location</label>
+                  <select id="rep-location" class="w-full px-3.5 py-2.5 neo-input text-sm font-medium">
+                    ${BhubaneswarLandmarks.map(l => `<option value="${l.name}">${l.name}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-ink mb-1.5">Estimated Severity</label>
+                  <select id="rep-severity" class="w-full px-3.5 py-2.5 neo-input text-sm font-medium">
+                    <option value="Critical">Critical</option>
+                    <option value="Moderate" selected>Moderate</option>
+                    <option value="Minor">Minor</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-ink mb-1.5">Vehicles Involved</label>
+                  <input type="number" id="rep-vehicles" min="1" value="2" required class="w-full px-3.5 py-2.5 neo-input text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-ink mb-1.5">Estimated Casualties</label>
+                  <input type="number" id="rep-casualties" min="0" value="1" required class="w-full px-3.5 py-2.5 neo-input text-sm" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-ink mb-1.5">Situation Description</label>
+                <textarea id="rep-desc" rows="3" required placeholder="Describe injuries, road blockage, or fire hazard..." class="w-full px-3.5 py-2.5 neo-input text-sm"></textarea>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <span class="neo-pill px-3 py-1 bg-pastelYellow text-[11px] text-ink"><i class="fa-solid fa-shield-halved mr-1"></i>Demo submission • No real dispatch</span>
+                <button type="submit" class="px-5 py-3 neo-btn-pink text-sm flex items-center gap-2">
+                  <i class="fa-solid fa-paper-plane"></i> Submit Emergency Report
+                </button>
+              </div>
+            </form>
+          </div>
+        `;
+      },
+
+      submitIncident(e) {
+        e.preventDefault();
+        const locName = document.getElementById('rep-location').value;
+        const lm = BhubaneswarLandmarks.find(l => l.name === locName) || BhubaneswarLandmarks[0];
+        const sev = document.getElementById('rep-severity').value;
+        const newInc = {
+          id: 'INC-2026-' + Math.floor(200 + Math.random() * 799),
+          title: document.getElementById('rep-title').value.trim(),
+          location: locName,
+          lat: lm.lat,
+          lng: lm.lng,
+          severity: sev,
+          score: sev === 'Critical' ? 84 : sev === 'Moderate' ? 56 : 25,
+          status: 'Active',
+          vehicles: Number(document.getElementById('rep-vehicles').value),
+          casualties: Number(document.getElementById('rep-casualties').value),
+          assignedAmbulance: null,
+          assignedHospital: 'Nearest Trauma Center',
+          reportedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          description: document.getElementById('rep-desc').value.trim(),
+        };
+        MockStore.state.incidents.unshift(newInc);
+        MockStore.addNotification(sev === 'Critical' ? 'critical' : 'warning', `New Report: ${newInc.id}`, `${newInc.title} at ${locName}.`);
+        MockStore.save();
+        ToastService.show(`Incident ${newInc.id} submitted to Control Centre!`, 'success');
+        AppShell.navigate('dashboard');
+      },
+
+      // -------- MODULE 3: INTERACTIVE BHUBANESWAR MAP --------
+      renderMapView() {
+        document.getElementById('main-content').innerHTML = `
+          <div class="space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div>
+                <h2 class="pop-title text-3xl font-bold">Bhubaneswar Emergency Map</h2>
+                <p class="text-sm font-medium text-mutedInk">Interactive tactical view • CartoDB Positron • Demo coordinates</p>
+              </div>
+              <div class="flex flex-wrap gap-3 text-xs font-bold neo-card-sm px-4 py-2.5 bg-white">
+                <label class="flex items-center gap-1.5 cursor-pointer text-ink">
+                  <input type="checkbox" checked onchange="MapService.toggleLayer('incidents', this.checked)" class="accent-rose-500" /> Incidents
+                </label>
+                <label class="flex items-center gap-1.5 cursor-pointer text-ink">
+                  <input type="checkbox" checked onchange="MapService.toggleLayer('ambulances', this.checked)" class="accent-emerald-500" /> Ambulances
+                </label>
+                <label class="flex items-center gap-1.5 cursor-pointer text-ink">
+                  <input type="checkbox" checked onchange="MapService.toggleLayer('hospitals', this.checked)" class="accent-pink-500" /> Hospitals
+                </label>
+                <label class="flex items-center gap-1.5 cursor-pointer text-ink">
+                  <input type="checkbox" checked onchange="MapService.toggleLayer('routes', this.checked)" class="accent-slate-900" /> Routes
+                </label>
+              </div>
+            </div>
+            <div class="neo-card overflow-hidden p-2.5 bg-white">
+              <div id="bbsr-map" class="w-full h-[520px] rounded-2xl border-2 border-ink z-0"></div>
+            </div>
+          </div>
+        `;
+        setTimeout(() => MapService.init('bbsr-map'), 50);
+      },
+
+      // -------- MODULE 4: AI ACCIDENT SEVERITY ANALYSIS --------
+      renderMLView() {
+        document.getElementById('main-content').innerHTML = `
+          <div class="space-y-6">
+            <div>
+              <h2 class="pop-title text-3xl font-bold">AI Severity Analysis</h2>
+              <p class="text-sm font-medium text-mutedInk">Interactive crash triage simulator ready for Python FastAPI ML model integration.</p>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <form id="ml-form" oninput="UIRenderer.updateMLPrediction()" class="neo-card p-6 space-y-4">
+                <h3 class="font-display text-lg font-bold text-ink">Crash Telemetry Inputs</h3>
+                <div>
+                  <div class="flex justify-between text-xs font-bold mb-1">
+                    <span class="text-mutedInk">Impact Speed (km/h)</span>
+                    <span id="ml-speed-val" class="text-hotPinkDark font-extrabold">68 km/h</span>
+                  </div>
+                  <input type="range" id="ml-speed" min="10" max="140" value="68" class="w-full accent-pink-500" />
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-bold text-ink mb-1">Vehicle Type</label>
+                    <select id="ml-vehicle" class="w-full px-3 py-2 neo-input text-xs font-semibold">
+                      <option value="sedan">Sedan / Hatchback</option>
+                      <option value="two_wheeler">Two-Wheeler</option>
+                      <option value="suv">SUV / MUV</option>
+                      <option value="bus_truck">Bus / Heavy Truck</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-ink mb-1">Airbag Status</label>
+                    <select id="ml-airbags" class="w-full px-3 py-2 neo-input text-xs font-semibold">
+                      <option value="deployed">Deployed</option>
+                      <option value="not_deployed">Not Deployed</option>
+                      <option value="failed">Sensor Fault</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-ink mb-1">Passengers</label>
+                    <input type="number" id="ml-passengers" min="1" max="12" value="2" class="w-full px-3 py-2 neo-input text-xs font-semibold" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-ink mb-1">Weather</label>
+                    <select id="ml-weather" class="w-full px-3 py-2 neo-input text-xs font-semibold">
+                      <option value="clear">Clear</option>
+                      <option value="rain">Rain / Wet</option>
+                      <option value="fog">Fog</option>
+                      <option value="night">Low Light</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-ink mb-1">Road Type</label>
+                    <select id="ml-road" class="w-full px-3 py-2 neo-input text-xs font-semibold">
+                      <option value="city">City Road</option>
+                      <option value="highway">NH-16 Highway</option>
+                      <option value="junction">Intersection</option>
+                    </select>
+                  </div>
+                </div>
+              </form>
+
+              <div class="neo-card p-6 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-4">
+                  <div>
+                    <p class="text-xs font-bold text-mutedInk">Predicted Severity Score</p>
+                    <p id="ml-score-text" class="pop-title text-5xl font-bold mt-1">--%</p>
+                  </div>
+                  <div class="text-right">
+                    <span id="ml-tier-badge"></span>
+                    <p id="ml-amb-rec" class="text-xs font-bold text-mutedInk mt-2">Recommended: --</p>
+                  </div>
+                </div>
+                <div class="h-56">
+                  <canvas id="ml-chart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        this.updateMLPrediction();
+      },
+
+      updateMLPrediction() {
+        const speed = Number(document.getElementById('ml-speed').value);
+        document.getElementById('ml-speed-val').textContent = `${speed} km/h`;
+        const res = MLService.calculate({
+          speed,
+          vehicle: document.getElementById('ml-vehicle').value,
+          airbags: document.getElementById('ml-airbags').value,
+          passengers: Number(document.getElementById('ml-passengers').value),
+          weather: document.getElementById('ml-weather').value,
+          road: document.getElementById('ml-road').value,
+        });
+
+        document.getElementById('ml-score-text').textContent = `${res.score}%`;
+        document.getElementById('ml-tier-badge').innerHTML = this.severityBadge(res.tier);
+        document.getElementById('ml-amb-rec').textContent = `Recommended: ${res.ambulanceTier}`;
+
+        const ctx = document.getElementById('ml-chart');
+        if (!ctx) return;
+        if (this.charts.ml) this.charts.ml.destroy();
+        this.charts.ml = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: res.factors.map(f => f.label),
+            datasets: [{
+              label: 'Feature Contribution (%)',
+              data: res.factors.map(f => f.impact),
+              backgroundColor: ['#FF5C9F', '#6EC6FF', '#FFD166', '#52B788', '#FDE2E4'],
+              borderColor: '#111111',
+              borderWidth: 2,
+              borderRadius: 8,
+            }],
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { max: 100, ticks: { color: '#111111', font: { weight: 'bold' } }, grid: { color: 'rgba(17,17,17,0.08)' } },
+              y: { ticks: { color: '#111111', font: { size: 11, weight: 'bold' } }, grid: { display: false } },
+            },
+          },
+        });
+      },
+
+      // -------- MODULE 5: AMBULANCE MANAGEMENT --------
+      renderAmbulances() {
+        document.getElementById('main-content').innerHTML = `
+          <div class="space-y-6">
+            <div>
+              <h2 class="pop-title text-3xl font-bold">Ambulance Fleet Management</h2>
+              <p class="text-sm font-medium text-mutedInk">Monitor unit readiness and toggle operational status across Bhubaneswar bases.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+              ${MockStore.state.ambulances.map(a => `
+                <div class="neo-card p-5 space-y-4">
+                  <div class="flex items-start justify-between">
+                    <div class="flex items-center gap-3">
+                      <div class="w-11 h-11 neo-icon-box bg-pastelYellow flex items-center justify-center text-ink text-lg">
+                        <i class="fa-solid fa-truck-medical"></i>
+                      </div>
+                      <div>
+                        <h3 class="font-mono font-extrabold text-ink text-base">${a.id}</h3>
+                        <p class="text-xs font-bold text-hotPinkDark">${a.type} • ${a.base}</p>
+                      </div>
+                    </div>
+                    ${this.statusBadge(a.status)}
+                  </div>
+                  <div class="text-xs font-semibold text-mutedInk space-y-1.5">
+                    <p><i class="fa-solid fa-user-nurse w-4 text-ink"></i> Driver: <span class="text-ink font-bold">${a.driver}</span></p>
+                    <p><i class="fa-solid fa-phone w-4 text-ink"></i> Contact: <span class="text-ink font-bold">${a.phone}</span></p>
+                    <p><i class="fa-solid fa-gas-pump w-4 text-ink"></i> Fuel Level: <span class="text-ink font-bold">${a.fuel}%</span></p>
+                  </div>
+                  <div class="pt-3 border-t-2 border-dashed border-ink/15 flex items-center gap-2">
+                    <select onchange="UIRenderer.updateAmbulanceStatus('${a.id}', this.value)" class="flex-1 px-3 py-2 neo-input text-xs font-bold">
+                      ${['Available', 'En Route', 'On Scene', 'Maintenance'].map(s => `<option value="${s}" ${a.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      updateAmbulanceStatus(id, status) {
+        const amb = MockStore.state.ambulances.find(a => a.id === id);
+        if (amb) {
+          amb.status = status;
+          MockStore.save();
+          ToastService.show(`${id} status updated to ${status}.`, 'success');
+          this.renderAmbulances();
+        }
+      },
+
+      // -------- MODULE 6: HOSPITAL NETWORK --------
+      renderHospitals() {
+        document.getElementById('main-content').innerHTML = `
+          <div class="space-y-6">
+            <div>
+              <h2 class="pop-title text-3xl font-bold">Hospital Network & Readiness</h2>
+              <p class="text-sm font-medium text-mutedInk">Live-style simulated bed capacity & trauma readiness across Bhubaneswar hospitals.</p>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              ${MockStore.state.hospitals.map(h => `
+                <div class="neo-card p-5 space-y-4">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <h3 class="font-display font-bold text-ink text-lg">${h.name}</h3>
+                      <p class="text-xs font-semibold text-mutedInk">${h.area} • ${h.phone}</p>
+                    </div>
+                    <span class="neo-pill px-2.5 py-0.5 text-[10px] shrink-0 ${h.traumaCenter ? 'bg-pastelMint text-ink' : 'bg-slate-200 text-mutedInk'}">
+                      ${h.traumaCenter ? 'Level-1 Trauma' : 'General ER'}
+                    </span>
+                  </div>
+                  <div class="grid grid-cols-3 gap-3 text-center">
+                    <div class="p-3 rounded-2xl bg-pastelBlush border-2 border-ink">
+                      <p class="text-[11px] font-bold text-mutedInk">ER Beds</p>
+                      <p class="text-lg font-extrabold text-ink mt-0.5">${h.erBeds}<span class="text-xs font-semibold text-mutedInk">/${h.erTotal}</span></p>
+                      <div class="flex justify-center gap-2 mt-2">
+                        <button onclick="UIRenderer.adjustBed('${h.id}', 'erBeds', -1)" class="w-7 h-7 neo-btn-white text-xs">-</button>
+                        <button onclick="UIRenderer.adjustBed('${h.id}', 'erBeds', 1)" class="w-7 h-7 neo-btn-pink text-xs">+</button>
+                      </div>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-pastelSky/60 border-2 border-ink">
+                      <p class="text-[11px] font-bold text-mutedInk">ICU Beds</p>
+                      <p class="text-lg font-extrabold text-ink mt-0.5">${h.icuBeds}<span class="text-xs font-semibold text-mutedInk">/${h.icuTotal}</span></p>
+                      <div class="flex justify-center gap-2 mt-2">
+                        <button onclick="UIRenderer.adjustBed('${h.id}', 'icuBeds', -1)" class="w-7 h-7 neo-btn-white text-xs">-</button>
+                        <button onclick="UIRenderer.adjustBed('${h.id}', 'icuBeds', 1)" class="w-7 h-7 neo-btn-pink text-xs">+</button>
+                      </div>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-pastelYellow/70 border-2 border-ink">
+                      <p class="text-[11px] font-bold text-mutedInk">Ventilators</p>
+                      <p class="text-lg font-extrabold text-ink mt-0.5">${h.ventilators}</p>
+                      <div class="flex justify-center gap-2 mt-2">
+                        <button onclick="UIRenderer.adjustBed('${h.id}', 'ventilators', -1)" class="w-7 h-7 neo-btn-white text-xs">-</button>
+                        <button onclick="UIRenderer.adjustBed('${h.id}', 'ventilators', 1)" class="w-7 h-7 neo-btn-pink text-xs">+</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      adjustBed(id, field, delta) {
+        const h = MockStore.state.hospitals.find(x => x.id === id);
+        if (!h) return;
+        const max = field === 'erBeds' ? h.erTotal : field === 'icuBeds' ? h.icuTotal : 30;
+        h[field] = Math.max(0, Math.min(max, h[field] + delta));
+        MockStore.save();
+        this.renderHospitals();
+      },
+
+      // -------- MODULE 7: GOOGLE MAPS ROUTE PLANNER --------
+      renderRoutes() {
+        document.getElementById('main-content').innerHTML = `
+          <div class="space-y-6">
+            <div>
+              <h2 class="pop-title text-3xl font-bold">Route Recommendations</h2>
+              <p class="text-sm font-medium text-mutedInk">Optimal dispatch corridors in Bhubaneswar with direct Google Maps handoff.</p>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div class="neo-card p-5 space-y-4">
+                <div>
+                  <label class="block text-xs font-bold text-ink mb-1">Origin (Incident / Square)</label>
+                  <select id="route-origin" class="w-full px-3 py-2.5 neo-input text-xs font-semibold">
+                    ${BhubaneswarLandmarks.map(l => `<option value="${l.lat},${l.lng}" data-name="${l.name}">${l.name}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-ink mb-1">Destination Hospital</label>
+                  <select id="route-dest" class="w-full px-3 py-2.5 neo-input text-xs font-semibold">
+                    ${MockStore.state.hospitals.map(h => `<option value="${h.lat},${h.lng}">${h.name}</option>`).join('')}
+                  </select>
+                </div>
+                <button onclick="UIRenderer.calculateRoute()" class="w-full py-2.5 neo-btn-pink text-xs">
+                  <i class="fa-solid fa-route mr-1"></i> Compute Fastest Route
+                </button>
+              </div>
+              <div id="route-results" class="lg:col-span-2 neo-card p-6 flex flex-col justify-center">
+                <p class="text-sm font-semibold text-mutedInk text-center">Select an origin and hospital to generate simulated route options and a Google Maps navigation link.</p>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      calculateRoute() {
+        const orig = document.getElementById('route-origin').value;
+        const dest = document.getElementById('route-dest').value;
+        const mapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${orig}&destination=${dest}&travelmode=driving`;
+        document.getElementById('route-results').innerHTML = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h3 class="font-display text-lg font-bold text-ink">Recommended Emergency Corridors</h3>
+              <a href="${mapsUrl}" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-pastelMint border-2 border-ink shadow-[3px_3px_0px_#111111] text-ink text-xs font-extrabold flex items-center gap-2 hover:bg-okGreen hover:text-white transition">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i> Open in Google Maps
+              </a>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div class="p-4 rounded-2xl bg-pastelMint/50 border-2 border-ink">
+                <div class="flex justify-between mb-1"><span class="font-extrabold text-ink">Option A • Fastest</span><span class="font-extrabold text-hotPinkDark">8 min</span></div>
+                <p class="text-mutedInk font-semibold">Distance: 4.6 km • Traffic: Light</p>
+                <p class="text-ink mt-1 font-medium">Via NH-16 service road (Green corridor eligible)</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-pastelYellow/50 border-2 border-ink">
+                <div class="flex justify-between mb-1"><span class="font-extrabold text-ink">Option B • Alternate</span><span class="font-extrabold text-ink">13 min</span></div>
+                <p class="text-mutedInk font-semibold">Distance: 5.4 km • Traffic: Moderate</p>
+                <p class="text-ink mt-1 font-medium">Via Janpath Road (Avoids junction signal)</p>
+              </div>
+            </div>
+            <p class="text-[11px] font-medium text-mutedInk"><i class="fa-solid fa-circle-info mr-1"></i>ETAs shown are simulated placeholders. Connect Google Directions API key in <code>RoadResQConfig</code> for live traffic.</p>
+          </div>
+        `;
+      },
+
+      // -------- MODULE 8: COORDINATION & NOTIFICATIONS --------
+      renderCoordination() {
+        document.getElementById('main-content').innerHTML = `
+          <div class="space-y-6">
+            <div>
+              <h2 class="pop-title text-3xl font-bold">Emergency Coordination</h2>
+              <p class="text-sm font-medium text-mutedInk">Send inter-agency alerts to Traffic Police, Hospitals, and Ambulance Crews.</p>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <form onsubmit="UIRenderer.sendBroadcast(event)" class="neo-card p-5 space-y-4">
+                <h3 class="font-display text-base font-bold text-ink">New Broadcast Message</h3>
+                <div>
+                  <label class="block text-xs font-bold text-ink mb-1">Target Agency</label>
+                  <select id="bc-target" class="w-full px-3 py-2 neo-input text-xs font-semibold">
+                    <option>Traffic Police (Green Corridor)</option>
+                    <option>Hospital ER Network</option>
+                    <option>All Ambulance Crews</option>
+                    <option>Control Centre Command</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-ink mb-1">Message</label>
+                  <textarea id="bc-text" required rows="3" placeholder="e.g., Clear NH-16 lane for incoming critical patient..." class="w-full px-3 py-2 neo-input text-xs font-medium"></textarea>
+                </div>
+                <button type="submit" class="w-full py-2.5 neo-btn-pink text-xs">
+                  <i class="fa-solid fa-tower-broadcast mr-1"></i> Dispatch Broadcast
+                </button>
+              </form>
+              <div class="lg:col-span-2 neo-card p-5 space-y-3">
+                <h3 class="font-display text-base font-bold text-ink">Inter-Agency Dispatch Log</h3>
+                <div class="space-y-3 max-h-80 overflow-y-auto pr-1">
+                  ${MockStore.state.messages.map(m => `
+                    <div class="p-3.5 rounded-2xl bg-blushSoft border-2 border-ink text-xs">
+                      <div class="flex justify-between mb-1">
+                        <span class="font-extrabold text-hotPinkDark">${m.sender} <i class="fa-solid fa-arrow-right mx-1 text-ink"></i> ${m.target}</span>
+                        <span class="font-bold text-mutedInk">${m.time}</span>
+                      </div>
+                      <p class="text-ink font-medium">${m.text}</p>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      sendBroadcast(e) {
+        e.preventDefault();
+        const target = document.getElementById('bc-target').value;
+        const text = document.getElementById('bc-text').value.trim();
+        MockStore.state.messages.unshift({
+          id: 'M-' + Date.now(),
+          sender: RoleConfig[MockStore.state.currentUser.role].short,
+          target,
+          text,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        });
+        MockStore.addNotification('info', `Broadcast to ${target}`, text);
+        MockStore.save();
+        ToastService.show(`Broadcast sent to ${target}.`, 'success');
+        this.renderCoordination();
+      },
+
+      // -------- MODULE 9: ANALYTICS & REPORTING --------
+      renderAnalytics() {
+        document.getElementById('main-content').innerHTML = `
+          <div class="space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="pop-title text-3xl font-bold">Analytics & Reporting</h2>
+                <p class="text-sm font-medium text-mutedInk">Simulated Bhubaneswar response trends and downloadable reports.</p>
+              </div>
+              <div class="flex gap-2.5">
+                <button onclick="UIRenderer.exportCSV()" class="px-4 py-2 neo-btn-white text-xs">
+                  <i class="fa-solid fa-file-csv mr-1 text-okGreen"></i> Export CSV
+                </button>
+                <button onclick="UIRenderer.exportJSON()" class="px-4 py-2 neo-btn-white text-xs">
+                  <i class="fa-solid fa-file-code mr-1 text-hotPink"></i> Export JSON
+                </button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div class="neo-card p-5">
+                <h3 class="font-display text-base font-bold text-ink mb-4">Weekly Incident Volume (Simulated)</h3>
+                <div class="h-64"><canvas id="chart-trends"></canvas></div>
+              </div>
+              <div class="neo-card p-5">
+                <h3 class="font-display text-base font-bold text-ink mb-4">Severity Distribution</h3>
+                <div class="h-64"><canvas id="chart-severity"></canvas></div>
+              </div>
+            </div>
+          </div>
+        `;
+        setTimeout(() => {
+          new Chart(document.getElementById('chart-trends'), {
+            type: 'line',
+            data: {
+              labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+              datasets: [{
+                label: 'Incidents',
+                data: [12, 19, 14, 22, 28, 31, 18],
+                borderColor: '#FF5C9F',
+                backgroundColor: 'rgba(255, 92, 159, 0.2)',
+                borderWidth: 3,
+                pointBackgroundColor: '#6EC6FF',
+                pointBorderColor: '#111111',
+                pointBorderWidth: 2,
+                pointRadius: 5,
+                fill: true,
+                tension: 0.35,
+              }],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                y: { ticks: { color: '#111111', font: { weight: 'bold' } }, grid: { color: 'rgba(17,17,17,0.08)' } },
+                x: { ticks: { color: '#111111', font: { weight: 'bold' } }, grid: { display: false } },
+              },
+            },
+          });
+
+          const crit = MockStore.state.incidents.filter(i => i.severity === 'Critical').length;
+          const mod = MockStore.state.incidents.filter(i => i.severity === 'Moderate').length;
+          const min = MockStore.state.incidents.filter(i => i.severity === 'Minor').length;
+          new Chart(document.getElementById('chart-severity'), {
+            type: 'doughnut',
+            data: {
+              labels: ['Critical', 'Moderate', 'Minor'],
+              datasets: [{
+                data: [crit, mod, min],
+                backgroundColor: ['#FF4D6D', '#FFD166', '#52B788'],
+                borderColor: '#111111',
+                borderWidth: 2.5,
+              }],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { position: 'bottom', labels: { color: '#111111', font: { weight: 'bold' } } } },
+            },
+          });
+        }, 50);
+      },
+
+      exportCSV() {
+        const rows = [['ID', 'Title', 'Location', 'Severity', 'Status', 'Vehicles', 'Casualties']];
+        MockStore.state.incidents.forEach(i => rows.push([i.id, `"${i.title}"`, `"${i.location}"`, i.severity, i.status, i.vehicles, i.casualties]));
+        const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'roadresq_incidents.csv';
+        a.click();
+        ToastService.show('Incidents exported as CSV.', 'success');
+      },
+
+      exportJSON() {
+        const blob = new Blob([JSON.stringify(MockStore.state.incidents, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'roadresq_incidents.json';
+        a.click();
+        ToastService.show('Incidents exported as JSON.', 'success');
+      },
+
+      // -------- MODULE 10: USER & ROLE ADMINISTRATION --------
+      renderUsers() {
+        document.getElementById('main-content').innerHTML = `
+          <div class="space-y-6">
+            <div>
+              <h2 class="pop-title text-3xl font-bold">User & Role Administration</h2>
+              <p class="text-sm font-medium text-mutedInk">Manage authorized accounts across all 6 RoadResQ roles.</p>
+            </div>
+            <div class="neo-card overflow-hidden">
+              <div class="overflow-x-auto bg-white">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead class="bg-pastelYellow/50 border-b-2 border-ink text-[11px] uppercase tracking-wider font-extrabold text-ink">
+                    <tr>
+                      <th class="px-5 py-3.5">User</th>
+                      <th class="px-5 py-3.5">Email</th>
+                      <th class="px-5 py-3.5">Role</th>
+                      <th class="px-5 py-3.5">Status</th>
+                      <th class="px-5 py-3.5 text-right">Toggle</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-ink/10">
+                    ${MockStore.state.users.map(u => `
+                      <tr class="hover:bg-blushSoft/50">
+                        <td class="px-5 py-3.5 font-extrabold text-ink">${u.name}</td>
+                        <td class="px-5 py-3.5 font-medium text-mutedInk">${u.email}</td>
+                        <td class="px-5 py-3.5"><span class="neo-pill px-2.5 py-0.5 bg-pastelSky text-ink text-[11px]">${RoleConfig[u.role]?.short || u.role}</span></td>
+                        <td class="px-5 py-3.5">${u.active ? '<span class="neo-pill px-2 py-0.5 bg-pastelMint text-ink text-[11px]">Active</span>' : '<span class="neo-pill px-2 py-0.5 bg-pastelBlush text-critRed text-[11px]">Disabled</span>'}</td>
+                        <td class="px-5 py-3.5 text-right">
+                          <button onclick="UIRenderer.toggleUserActive('${u.id}')" class="px-3 py-1.5 neo-btn-white text-[11px]">
+                            ${u.active ? 'Disable' : 'Enable'}
+                          </button>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      toggleUserActive(id) {
+        const u = MockStore.state.users.find(x => x.id === id);
+        if (u) {
+          u.active = !u.active;
+          MockStore.save();
+          ToastService.show(`User ${u.name} is now ${u.active ? 'Active' : 'Disabled'}.`, 'info');
+          this.renderUsers();
+        }
+      },
+    };
+
+    /**
+     * 12. Application Bootstrapping
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      MockStore.init();
+      if (MockStore.state.currentUser) {
+        AppShell.boot();
+      }
+    });
+  </script>
+</body>
+</html>
